@@ -1,43 +1,69 @@
+import { useState } from "react";
 import { BarChart3 } from "lucide-react";
-import { motion } from "framer-motion";
 import ProgressBar from "./ProgressBar";
+import InteractiveCard from "./ui/InteractiveCard";
+
+const DIMENSIONS = [
+    { key: "semantic", title: "Semantic match", max: 20 },
+    { key: "skills", title: "Skills", max: 25 },
+    { key: "experience", title: "Experience", max: 15 },
+    { key: "projects", title: "Projects", max: 10 },
+    { key: "keywords", title: "Keywords", max: 10 },
+    { key: "sections", title: "Resume sections", max: 10 },
+    { key: "quality", title: "Resume quality", max: 10 },
+];
 
 function BreakdownCard({ result }) {
+    const b = result.breakdown ?? {};
+    const [expandedKey, setExpandedKey] = useState("skills");
 
-    const b = result.breakdown;
+    // Identify highest relative dimension to highlight in accent
+    const topKey = DIMENSIONS.reduce((best, item) => {
+        const currentRatio = (b[item.key] ?? 0) / item.max;
+        const bestRatio = (b[best] ?? 0) / (DIMENSIONS.find((d) => d.key === best)?.max || 1);
+        return currentRatio > bestRatio ? item.key : best;
+    }, DIMENSIONS[0].key);
 
     return (
+        <InteractiveCard padding="p-6 sm:p-8">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+                <div className="flex items-center gap-2.5">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#1A1E28] border border-[#EEF0F5]/[0.08] text-[#A3A9B8]">
+                        <BarChart3 size={16} strokeWidth={1.5} />
+                    </span>
+                    <div>
+                        <h2 className="text-lg font-medium tracking-[-0.01em] text-[#EEF0F5]">
+                            Score breakdown
+                        </h2>
+                        <p className="text-xs text-[#7A8296]">
+                            Select any dimension to inspect weight share and point upside
+                        </p>
+                    </div>
+                </div>
 
-        <motion.div
-
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-
-            className="bg-white/5 backdrop-blur-xl border border-white/10 hover:border-white/20 transition-all rounded-2xl shadow-2xl mt-8 p-8"
-
-        >
-
-            <div className="flex items-center gap-3 mb-8">
-
-                <BarChart3 className="text-blue-400" size={32} />
-
-                <h2 className="text-3xl font-bold">ATS Breakdown</h2>
-
+                <span className="font-mono-tabular text-xs text-[#A3A9B8]">
+                    Total {(result.total_score ?? 0).toFixed(1)} / 100
+                </span>
             </div>
 
-            <ProgressBar title="Semantic Match"   value={b.semantic}    color="bg-blue-500"   max={20} />
-            <ProgressBar title="Skills"            value={b.skills}      color="bg-green-500"  max={25} />
-            <ProgressBar title="Experience"        value={b.experience}  color="bg-yellow-500" max={15} />
-            <ProgressBar title="Projects"          value={b.projects}    color="bg-pink-500"   max={10} />
-            <ProgressBar title="Keywords"          value={b.keywords}    color="bg-purple-500" max={10} />
-            <ProgressBar title="Resume Sections"   value={b.sections}    color="bg-cyan-500"   max={10} />
-            <ProgressBar title="Resume Quality"    value={b.quality}     color="bg-orange-500" max={10} />
-
-        </motion.div>
-
+            <div className="space-y-3">
+                {DIMENSIONS.map((dim, index) => (
+                    <ProgressBar
+                        key={dim.key}
+                        index={index}
+                        title={dim.title}
+                        value={b[dim.key] ?? 0}
+                        max={dim.max}
+                        isAccent={dim.key === topKey}
+                        isExpanded={expandedKey === dim.key}
+                        onToggle={() =>
+                            setExpandedKey((prev) => (prev === dim.key ? null : dim.key))
+                        }
+                    />
+                ))}
+            </div>
+        </InteractiveCard>
     );
-
 }
 
 export default BreakdownCard;

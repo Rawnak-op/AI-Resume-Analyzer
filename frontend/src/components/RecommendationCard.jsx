@@ -1,103 +1,66 @@
-import { Star, AlertTriangle, Lightbulb } from "lucide-react";
-import { motion } from "framer-motion";
+import { Check, AlertTriangle, Lightbulb } from "lucide-react";
+import InteractiveCard from "./ui/InteractiveCard";
 
-function RecommendationCard({ result }) {
-
+function InsightColumn({ title, icon: Icon, iconColor, borderAccent, items, emptyText }) {
     return (
-
-        <motion.div
-
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-
-            className="bg-white/5 backdrop-blur-xl border border-white/10 hover:border-white/20 transition-all rounded-2xl shadow-2xl mt-8 p-8"
-
-        >
-
-            <div className="grid lg:grid-cols-3 gap-8">
-
-                {/* Strengths */}
-                <div>
-
-                    <div className="flex items-center gap-3 mb-5">
-                        <Star className="text-yellow-400" size={28} />
-                        <h2 className="text-2xl font-bold">Strengths</h2>
-                    </div>
-
-                    <div className="space-y-3">
-                        {result.strengths.length ? (
-                            result.strengths.map((item, index) => (
-                                <div
-                                    key={index}
-                                    className="bg-green-500/10 border border-green-500/40 rounded-xl p-4 text-green-300"
-                                >
-                                    {item}
-                                </div>
-                            ))
-                        ) : (
-                            <p className="text-slate-400">No strengths detected.</p>
-                        )}
-                    </div>
-
+        <InteractiveCard tilt={true} padding="p-5 sm:p-6">
+            <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-2">
+                    <Icon size={16} strokeWidth={1.5} className={iconColor} />
+                    <h3 className="text-base font-medium text-[#EEF0F5]">{title}</h3>
                 </div>
-
-                {/* Weaknesses */}
-                <div>
-
-                    <div className="flex items-center gap-3 mb-5">
-                        <AlertTriangle className="text-red-400" size={28} />
-                        <h2 className="text-2xl font-bold">Weaknesses</h2>
-                    </div>
-
-                    <div className="space-y-3">
-                        {result.weaknesses.length ? (
-                            result.weaknesses.map((item, index) => (
-                                <div
-                                    key={index}
-                                    className="bg-red-500/10 border border-red-500/40 rounded-xl p-4 text-red-300"
-                                >
-                                    {item}
-                                </div>
-                            ))
-                        ) : (
-                            <p className="text-slate-400">No weaknesses detected.</p>
-                        )}
-                    </div>
-
-                </div>
-
-                {/* Recommendations */}
-                <div>
-
-                    <div className="flex items-center gap-3 mb-5">
-                        <Lightbulb className="text-blue-400" size={28} />
-                        <h2 className="text-2xl font-bold">Recommendations</h2>
-                    </div>
-
-                    <div className="space-y-3">
-                        {result.recommendations.length ? (
-                            result.recommendations.map((item, index) => (
-                                <div
-                                    key={index}
-                                    className="bg-blue-500/10 border border-blue-500/40 rounded-xl p-4 text-blue-300"
-                                >
-                                    {item}
-                                </div>
-                            ))
-                        ) : (
-                            <p className="text-slate-400">No recommendations.</p>
-                        )}
-                    </div>
-
-                </div>
-
+                <span className="font-mono-tabular text-xs text-[#7A8296]">
+                    {items.length}
+                </span>
             </div>
 
-        </motion.div>
-
+            <div className="space-y-2.5">
+                {items.length ? (
+                    items.map((item, index) => (
+                        <div
+                            key={index}
+                            className={`rounded-lg border border-[#EEF0F5]/[0.06] border-l-2 ${borderAccent} bg-[#161A24] p-3.5 text-sm leading-relaxed text-[#A3A9B8] transition-colors duration-150 hover:text-[#EEF0F5]`}
+                        >
+                            {item}
+                        </div>
+                    ))
+                ) : (
+                    <p className="text-sm text-[#7A8296]">{emptyText}</p>
+                )}
+            </div>
+        </InteractiveCard>
     );
+}
 
+function RecommendationCard({ result }) {
+    return (
+        <div className="grid lg:grid-cols-3 gap-5">
+            <InsightColumn
+                title="Strengths"
+                icon={Check}
+                iconColor="text-[#34D399]"
+                borderAccent="border-l-[#34D399]"
+                items={result.strengths ?? []}
+                emptyText="No strengths detected"
+            />
+            <InsightColumn
+                title="Weaknesses"
+                icon={AlertTriangle}
+                iconColor="text-[#F87171]"
+                borderAccent="border-l-[#F87171]"
+                items={result.weaknesses ?? []}
+                emptyText="No weaknesses detected"
+            />
+            <InsightColumn
+                title="Recommendations"
+                icon={Lightbulb}
+                iconColor="text-[#4F8BFF]"
+                borderAccent="border-l-[#4F8BFF]"
+                items={result.recommendations ?? []}
+                emptyText="No recommendations available"
+            />
+        </div>
+    );
 }
 
 export default RecommendationCard;
