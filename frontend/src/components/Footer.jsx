@@ -1,7 +1,5 @@
 function Footer() {
 
-    const year = new Date().getFullYear();
-
     return (
 
         <footer className="mt-16 border-t border-white/5 bg-slate-950/50 backdrop-blur-xl">
@@ -14,10 +12,6 @@ function Footer() {
 
                 <p className="text-slate-400 mt-2">
                     Analyze • Optimize • Rewrite your Resume using AI
-                </p>
-
-                <p className="text-slate-500 mt-6">
-                    © {year} AI Resume Intelligence Platform by Rawnak Yadav
                 </p>
 
             </div>

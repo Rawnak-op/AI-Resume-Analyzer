@@ -261,55 +261,81 @@ function UploadCard() {
 
     return (
 
-        <div className="max-w-7xl mx-auto px-8 py-12 pb-24">
+        <div className="max-w-5xl mx-auto px-6 py-10 pb-24">
 
-            {/* ── Upload Card ── */}
-            <div className="bg-white/5 backdrop-blur-xl rounded-2xl shadow-2xl border border-white/10 hover:border-white/20 transition-all p-8">
+            {/* ── Compact Sleek Upload Card ── */}
+            <div className="max-w-4xl mx-auto bg-slate-950/65 backdrop-blur-md rounded-2xl shadow-[0_8px_40px_rgba(0,0,0,0.6),0_0_40px_-15px_rgba(56,189,248,0.25)] border border-white/10 hover:border-cyan-400/30 transition-all duration-300 p-6">
 
-                <h2 className="text-3xl font-bold mb-6 flex items-center gap-3">
-                    <Upload className="text-blue-400" />
-                    Upload Resume
-                </h2>
+                <div className="flex items-center justify-between mb-5">
+                    <h2 className="text-xl font-bold flex items-center gap-2.5 text-white tracking-tight">
+                        <span className="p-2 rounded-lg bg-blue-500/15 border border-blue-400/25 text-cyan-400">
+                            <Upload size={18} />
+                        </span>
+                        Resume &amp; Job Match
+                    </h2>
+                    <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-slate-400">
+                        PDF + JD
+                    </span>
+                </div>
 
-                {/* Drag-and-drop zone */}
-                <div
-                    onDragOver={handleDragOver}
-                    onDragLeave={handleDragLeave}
-                    onDrop={handleDrop}
-                    className={`mb-6 min-h-[200px] flex flex-col items-center justify-center rounded-xl border-2 border-dashed transition-all duration-200 cursor-pointer select-none ${
-                        dragging
-                            ? "border-blue-400 bg-blue-500/10 shadow-[0_0_20px_rgba(59,130,246,0.3)]"
-                            : resume
-                            ? "border-green-500/60 bg-green-500/5"
-                            : "border-white/20 bg-white/3 hover:border-blue-500/60 hover:bg-blue-500/5"
-                    }`}
-                    onClick={() => document.getElementById("resume-upload").click()}
-                >
-                    {resume ? (
-                        /* File selected state */
-                        <div className="flex flex-col items-center gap-3 p-6 text-center">
-                            <CheckCircle2 size={40} className="text-green-400" />
-                            <p className="text-green-300 font-semibold text-lg">{resume.name}</p>
-                            <p className="text-slate-400 text-sm">{formatBytes(resume.size)}</p>
-                            <p className="text-slate-500 text-xs mt-1">Click to replace</p>
+                {/* 2-Column Compact Layout */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+                    {/* Left: Drag-and-drop zone */}
+                    <div className="flex flex-col">
+                        <label className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
+                            Resume (PDF)
+                        </label>
+                        <div
+                            onDragOver={handleDragOver}
+                            onDragLeave={handleDragLeave}
+                            onDrop={handleDrop}
+                            className={`h-48 flex flex-col items-center justify-center rounded-xl border border-dashed transition-all duration-200 cursor-pointer select-none px-4 ${
+                                dragging
+                                    ? "border-cyan-400 bg-cyan-500/10 shadow-[0_0_24px_rgba(34,211,238,0.25)]"
+                                    : resume
+                                    ? "border-emerald-400/60 bg-emerald-500/10"
+                                    : "border-white/15 bg-slate-900/50 hover:border-cyan-400/50 hover:bg-slate-900/80"
+                            }`}
+                            onClick={() => document.getElementById("resume-upload").click()}
+                        >
+                            {resume ? (
+                                <div className="flex flex-col items-center gap-1.5 text-center">
+                                    <CheckCircle2 size={32} className="text-emerald-400" />
+                                    <p className="text-emerald-300 font-semibold text-sm truncate max-w-[240px]">
+                                        {resume.name}
+                                    </p>
+                                    <p className="text-slate-400 text-xs">{formatBytes(resume.size)} • Click to replace</p>
+                                </div>
+                            ) : (
+                                <div className="flex flex-col items-center gap-2 text-center">
+                                    <div className={`p-3 rounded-full bg-white/5 border border-white/10 transition-colors ${dragging ? "text-cyan-400 border-cyan-400/40" : "text-slate-400"}`}>
+                                        <CloudUpload size={26} />
+                                    </div>
+                                    <p className="text-slate-200 text-sm font-medium">
+                                        {dragging ? "Drop PDF here" : "Drop PDF or browse"}
+                                    </p>
+                                    <span className="text-xs text-cyan-400 hover:text-cyan-300 font-medium">
+                                        Choose file
+                                    </span>
+                                </div>
+                            )}
                         </div>
-                    ) : (
-                        /* Empty / dragging state */
-                        <div className="flex flex-col items-center gap-3 p-6 text-center">
-                            <CloudUpload
-                                size={48}
-                                className={`transition-colors ${dragging ? "text-blue-400" : "text-slate-500"}`}
-                            />
-                            <p className="text-slate-300 font-medium">
-                                {dragging ? "Drop your PDF here!" : "Drag & drop your PDF resume here"}
-                            </p>
-                            <p className="text-slate-500 text-sm">or</p>
-                            <span className="text-blue-400 underline underline-offset-2 text-sm font-medium hover:text-blue-300">
-                                Browse files
-                            </span>
-                            <p className="text-slate-600 text-xs mt-1">PDF files only</p>
-                        </div>
-                    )}
+                    </div>
+
+                    {/* Right: Job Description */}
+                    <div className="flex flex-col">
+                        <label className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
+                            Job Description
+                        </label>
+                        <textarea
+                            value={jobDescription}
+                            onChange={(e) => setJobDescription(e.target.value)}
+                            className="h-48 w-full resize-none rounded-xl bg-slate-900/60 border border-white/15 p-3.5 text-sm text-slate-100 placeholder:text-slate-500 outline-none focus:border-cyan-400/60 focus:ring-2 focus:ring-cyan-500/20 transition-all"
+                            placeholder="Paste the target job description here..."
+                        />
+                    </div>
+
                 </div>
 
                 {/* Hidden file input */}
@@ -321,34 +347,24 @@ function UploadCard() {
                     onChange={(e) => setResume(e.target.files[0])}
                 />
 
-                {/* Job Description */}
-                <label className="text-lg font-semibold">Job Description</label>
-
-                <textarea
-                    rows={12}
-                    value={jobDescription}
-                    onChange={(e) => setJobDescription(e.target.value)}
-                    className="mt-3 w-full rounded-xl bg-slate-950/80 border border-white/10 p-4 text-white outline-none focus:ring-2 focus:ring-blue-500 transition-all"
-                    placeholder="Paste Job Description here..."
-                />
-
-                <div className="flex gap-5 mt-8">
+                {/* Action buttons */}
+                <div className="flex flex-wrap items-center justify-end gap-3 mt-5 pt-4 border-t border-white/10">
 
                     <button
                         onClick={analyzeResume}
                         disabled={loading}
-                        className="bg-blue-600 hover:bg-blue-700 disabled:opacity-60 px-6 py-3 rounded-xl font-semibold flex items-center gap-2 transition-all"
+                        className="bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 disabled:opacity-50 px-5 py-2.5 rounded-xl text-sm font-semibold text-white flex items-center gap-2 shadow-lg shadow-cyan-500/20 hover:shadow-cyan-500/35 transition-all cursor-pointer"
                     >
-                        <Search size={18} />
+                        <Search size={16} />
                         {loading ? "Analyzing..." : "Analyze Resume"}
                     </button>
 
                     <button
                         onClick={rewriteResume}
                         disabled={rewriteLoading}
-                        className="bg-green-600 hover:bg-green-700 disabled:opacity-60 px-6 py-3 rounded-xl font-semibold flex items-center gap-2 transition-all"
+                        className="bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 disabled:opacity-50 px-5 py-2.5 rounded-xl text-sm font-semibold text-white flex items-center gap-2 shadow-lg shadow-violet-500/20 hover:shadow-violet-500/35 transition-all cursor-pointer"
                     >
-                        <Sparkles size={18} />
+                        <Sparkles size={16} />
                         {rewriteLoading ? "Rewriting..." : "Improve Resume"}
                     </button>
 
