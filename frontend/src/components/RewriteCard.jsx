@@ -21,15 +21,15 @@ function RewriteCard({ rewrite }) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
 
-            className="bg-white/5 backdrop-blur-xl border border-white/10 hover:border-white/20 transition-all rounded-2xl shadow-2xl mt-8 p-8"
+            className="bg-white/5 backdrop-blur-xl border border-white/10 hover:border-white/20 transition-all rounded-2xl shadow-2xl mt-8 p-5 sm:p-8"
 
         >
 
-            <div className="flex justify-between items-center mb-8">
+            <div className="flex flex-wrap justify-between items-center gap-3 mb-6 sm:mb-8">
 
-                <div className="flex items-center gap-3">
-                    <Sparkles className="text-yellow-400" size={30} />
-                    <h2 className="text-3xl font-bold">AI Resume Rewrite</h2>
+                <div className="flex items-center gap-2.5 sm:gap-3">
+                    <Sparkles className="text-yellow-400" size={26} />
+                    <h2 className="text-2xl sm:text-3xl font-bold">AI Resume Rewrite</h2>
                 </div>
 
                 <button
