@@ -1,5 +1,6 @@
 from langchain_core.prompts import ChatPromptTemplate
 
+from cache import get_cached_rewrite, set_cached_rewrite
 from services.gemini_service import llm
 
 
@@ -182,33 +183,28 @@ chain = prompt | llm
 
 
 def rewrite_resume(
-
     resume_text,
-
     job_description,
-
-    ats_analysis
-
+    ats_analysis,
 ):
+    score = getattr(ats_analysis, "total_score", 0.0)
+    cached = get_cached_rewrite(resume_text, job_description, score)
+    if cached is not None:
+        return cached
 
     response = chain.invoke(
-
         {
-
             "resume": resume_text,
-
             "job": job_description,
-
-            "score": ats_analysis.total_score,
+            "score": score,
             "missing_skills": ", ".join(ats_analysis.missing_required),
             "strengths": "\n".join(ats_analysis.strengths),
-            "weaknesses": "\n".join(ats_analysis.weaknesses)
+            "weaknesses": "\n".join(ats_analysis.weaknesses),
         }
     )
-    
+
     raw_content = response.content
     if isinstance(raw_content, list):
-        # Gemini sometimes returns a list of content blocks
         text_parts = []
         for block in raw_content:
             if isinstance(block, dict) and "text" in block:
@@ -218,8 +214,9 @@ def rewrite_resume(
         content = "\n".join(text_parts).strip()
     else:
         content = str(raw_content).strip()
-        
+
     if not content:
-        content = "⚠️ **AI Generation Failed or Blocked.**\nThe model returned an empty response."
-        
+        return "AI Generation Failed or Blocked. The model returned an empty response."
+
+    set_cached_rewrite(resume_text, job_description, score, content)
     return content

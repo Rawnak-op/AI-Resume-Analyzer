@@ -23,9 +23,16 @@ import InteractiveCard from "./ui/InteractiveCard";
 import MagneticButton from "./ui/MagneticButton";
 
 // ── Loading Skeleton ──────────────────────────────────────────────────────────
-function AnalysisSkeleton() {
+function AnalysisSkeleton({ elapsed }) {
     return (
         <div className="mt-8 space-y-5" aria-busy="true" aria-label="Analyzing resume">
+            <div className="flex items-center justify-between rounded-xl border border-[#EEF0F5]/[0.08] bg-[#11141C] px-4 py-3 text-xs text-[#A3A9B8]">
+                <div className="flex items-center gap-2.5">
+                    <Loader2 size={14} strokeWidth={1.5} className="animate-spin text-[#4F8BFF]" />
+                    <span>Parsing PDF, running parallel AI extraction, and scoring 7 dimensions</span>
+                </div>
+                <span className="font-mono-tabular text-[#7A8296]">{elapsed.toFixed(1)}s</span>
+            </div>
             <div className="surface-shimmer h-64 rounded-2xl border border-[#EEF0F5]/[0.08] bg-[#11141C]" />
             <div className="surface-shimmer h-11 w-72 rounded-xl border border-[#EEF0F5]/[0.08] bg-[#11141C]" />
             <div className="surface-shimmer h-80 rounded-2xl border border-[#EEF0F5]/[0.08] bg-[#11141C]" />
@@ -144,8 +151,20 @@ function UploadCard({ onStageChange }) {
     const [rewrite, setRewrite] = useState("");
     const [loading, setLoading] = useState(false);
     const [rewriteLoading, setRewriteLoading] = useState(false);
+    const [elapsed, setElapsed] = useState(0);
     const [errorMessage, setErrorMessage] = useState("");
     const [dragging, setDragging] = useState(false);
+
+    useEffect(() => {
+        if (!loading && !rewriteLoading) {
+            return undefined;
+        }
+        const started = performance.now();
+        const id = window.setInterval(() => {
+            setElapsed((performance.now() - started) / 1000);
+        }, 100);
+        return () => window.clearInterval(id);
+    }, [loading, rewriteLoading]);
 
     useEffect(() => {
         onStageChange?.({
@@ -170,6 +189,7 @@ function UploadCard({ onStageChange }) {
         }
 
         setErrorMessage("");
+        setElapsed(0);
         const formData = new FormData();
         formData.append("resume", resume);
         formData.append("job_description", jobDescription);
@@ -213,6 +233,7 @@ function UploadCard({ onStageChange }) {
         }
 
         setErrorMessage("");
+        setElapsed(0);
         const formData = new FormData();
         formData.append("resume", resume);
         formData.append("job_description", jobDescription);
@@ -578,7 +599,7 @@ function UploadCard({ onStageChange }) {
             </motion.div>
 
             {/* ── Results ── */}
-            {loading && <AnalysisSkeleton />}
+            {loading && <AnalysisSkeleton elapsed={elapsed} />}
 
             {!loading && analysis && (
                 <div id="ats-section">
