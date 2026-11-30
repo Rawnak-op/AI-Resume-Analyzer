@@ -8,7 +8,20 @@ from sentence_transformers import SentenceTransformer
 
 from cache import get_cached_embedding, set_cached_embedding
 
-model = SentenceTransformer("all-MiniLM-L6-v2")
+
+def _load_model() -> SentenceTransformer:
+    """
+    Load the local cached SentenceTransformer immediately without blocking on
+    HuggingFace Hub network metadata checks, falling back to online fetch only
+    if the model is not yet cached on disk.
+    """
+    try:
+        return SentenceTransformer("all-MiniLM-L6-v2", local_files_only=True)
+    except Exception:
+        return SentenceTransformer("all-MiniLM-L6-v2")
+
+
+model = _load_model()
 
 
 def get_embedding(text: str):

@@ -7,7 +7,7 @@ into a structured Job object.
 
 from langchain_core.prompts import ChatPromptTemplate
 
-from services.gemini_service import llm
+from services.gemini_service import fast_llm
 
 from models.job_model import Job
 
@@ -16,7 +16,7 @@ from prompts import JOB_ANALYZER_PROMPT
 from cache import get_cached_llm, set_cached_llm, job_key
 
 
-structured_llm = llm.with_structured_output(Job)
+structured_llm = fast_llm.with_structured_output(Job)
 
 prompt = ChatPromptTemplate.from_template(JOB_ANALYZER_PROMPT)
 

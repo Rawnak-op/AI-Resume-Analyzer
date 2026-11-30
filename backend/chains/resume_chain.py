@@ -6,7 +6,7 @@ Converts a resume into a Resume object using LangChain.
 
 from langchain_core.prompts import ChatPromptTemplate
 
-from services.gemini_service import llm
+from services.gemini_service import fast_llm
 
 from models.resume_model import Resume
 
@@ -15,7 +15,7 @@ from prompts import RESUME_PARSER_PROMPT
 from cache import get_cached_llm, set_cached_llm, resume_key
 
 
-structured_llm = llm.with_structured_output(Resume)
+structured_llm = fast_llm.with_structured_output(Resume)
 
 prompt = ChatPromptTemplate.from_messages(
     [

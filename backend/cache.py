@@ -92,8 +92,8 @@ def _make_client():
         client = redis.from_url(
             url,
             decode_responses=False,
-            socket_connect_timeout=2,
-            socket_timeout=2,
+            socket_connect_timeout=1,
+            socket_timeout=1,
         )
         client.ping()
         logger.info("Redis connection established.")
